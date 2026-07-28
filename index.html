@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oxidation Number Calculator & Explainer</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            max-width: 600px;
+            width: 100%;
+            border: 1px solid var(--border);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 1.8rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .quick-presets {
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .quick-presets span {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .chip {
+            background-color: #f1f5f9;
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip:hover {
+            background-color: #e2e8f0;
+            color: var(--primary);
+        }
+
+        .result-box {
+            display: none;
+            border-top: 2px solid var(--border);
+            padding-top: 20px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .ox-val {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .explanation {
+            background-color: #f8fafc;
+            padding: 15px;
+            border-left: 4px solid var(--primary);
+            border-radius: 0 8px 8px 0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .explanation h3 {
+            margin-top: 0;
+            margin-bottom: 8px;
+            color: var(--text);
+            font-size: 1.05rem;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            background-color: #fef2f2;
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Oxidation Number Calculator</h1>
+    <div class="subtitle">Compound သို့မဟုတ် Element ရိုက်ထည့်ပြီး Oxidation State ကို တွက်ချက်ပါ</div>
+
+    <div class="input-group">
+        <input type="text" id="chemInput" placeholder="e.g., KMnO4, H2SO4, H2O, Na+">
+        <button onclick="calculateOxidation()">Calculate</button>
+    </div>
+
+    <div class="quick-presets">
+        <span>စမ်းကြည့်ရန်:</span>
+        <div class="chip" onclick="setPreset('H2O')">H₂O</div>
+        <div class="chip" onclick="setPreset('KMnO4')">KMnO₄</div>
+        <div class="chip" onclick="setPreset('H2SO4')">H₂SO₄</div>
+        <div class="chip" onclick="setPreset('Na+')">Na⁺</div>
+    </div>
+
+    <div id="errorBox" class="error-msg"></div>
+
+    <div id="resultBox" class="result-box">
+        <h2>ရလဒ်များ (Results)</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Element</th>
+                        <th>Oxidation State</th>
+                    </tr>
+                </thead>
+                <tbody id="resultTableBody"></tbody>
+            </table>
+        </div>
+
+        <div class="explanation">
+            <h3>တွက်ချက်ပုံ ရှင်းလင်းချက် (Explanation)</h3>
+            <div id="explanationText"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Standard oxidation rules database
+    const rules = {
+        'H': 1,   // Hydrogen is usually +1
+        'O': -2,  // Oxygen is usually -2
+        'F': -1,  // Fluorine is always -1
+        'Na': 1,  'K': 1, 'Li': 1, // Group 1 alkali metals are +1
+        'Ca': 2,  'Mg': 2, 'Ba': 2  // Group 2 alkaline earth metals are +2
+    };
+
+    function setPreset(val) {
+        document.getElementById('chemInput').value = val;
+        calculateOxidation();
+    }
+
+    function parseFormula(formula) {
+        let charge = 0;
+        let cleanFormula = formula.trim();
+
+        // Check for charge at the end (e.g., Na+, SO4-- or SO4-2)
+        const chargeMatch = cleanFormula.match(/([+-]\d*|\d*[+-])$/);
+        if (chargeMatch) {
+            let cStr = chargeMatch[0];
+            cleanFormula = cleanFormula.replace(cStr, '');
+            if (cStr === '+') charge = 1;
+            else if (cStr === '-') charge = -1;
+            else if (cStr.startsWith('+')) charge = parseInt(cStr.substring(1)) || 1;
+            else if (cStr.startsWith('-')) charge = -(parseInt(cStr.substring(1)) || 1);
+            else if (cStr.endsWith('+')) charge = parseInt(cStr.slice(0, -1)) || 1;
+            else if (cStr.endsWith('-')) charge = -(parseInt(cStr.slice(0, -1)) || 1);
+        }
+
+        // Parse Elements and counts (e.g., KMnO4 -> K:1, Mn:1, O:4)
+        const elementRegex = /([A-Z][a-z]*)(\d*)/g;
+        let match;
+        const elements = {};
+        let parsedLength = 0;
+
+        while ((match = elementRegex.exec(cleanFormula)) !== null) {
+            if (match.index !== parsedLength) return null; // Invalid syntax
+            const elem = match[1];
+            const count = parseInt(match[2]) || 1;
+            elements[elem] = (elements[elem] || 0) + count;
+            parsedLength += match[0].length;
+        }
+
+        if (parsedLength !== cleanFormula.length) return null;
+        return { elements, charge, original: formula };
+    }
+
+    function calculateOxidation() {
+        const input = document.getElementById('chemInput').value;
+        const errorBox = document.getElementById('errorBox');
+        const resultBox = document.getElementById('resultBox');
+        
+        errorBox.style.display = 'none';
+        resultBox.style.display = 'none';
+
+        if (!input) {
+            showError('ကျေးဇူးပြု၍ Compound သို့မဟုတ် Element တစ်ခုခု ရိုက်ထည့်ပေးပါ။');
+            return;
+        }
+
+        const parsed = parseFormula(input);
+        if (!parsed) {
+            showError('Compound ပုံစံ မမှန်ပါ။ (ဥပမာ - KMnO4, H2SO4, H2O, Na+ အဖြစ် ရိုက်ထည့်ပါ)');
+            return;
+        }
+
+        const keys = Object.keys(parsed.elements);
+        const results = {};
+        let explanationHTML = '';
+
+        // Single element or monoatomic ion
+        if (keys.length === 1) {
+            const elem = keys[0];
+            const count = parsed.elements[elem];
+            if (count > 1 && parsed.charge === 0) {
+                // Free element (e.g., O2, N2)
+                results[elem] = 0;
+                explanationHTML = `<b>${elem}<sub>${count}</sub></b> သည် Free Element (သီးသန့်ဒြပ်စင်) ဖြစ်သောကြောင့် Oxidation Number သည် <b>0</b> ဖြစ်ပါသည်။`;
+            } else {
+                // Single atom or ion
+                const ox = parsed.charge / count;
+                results[elem] = ox;
+                explanationHTML = `<b>${input}</b> သည် Single Atom/Ion ဖြစ်သောကြောင့် Oxidation State သည် ၎င်း၏ Charge တန်ဖိုး (<b>${ox > 0 ? '+' + ox : ox}</b>) နှင့် ညီမျှပါသည်။`;
+            }
+        } else {
+            // Polyatomic molecule/ion
+            let unknownElem = null;
+            let knownSum = 0;
+            let steps = [];
+
+            // Identify which elements have fixed rules and which one is unknown
+            for (let elem of keys) {
+                if (rules[elem] !== undefined) {
+                    const val = rules[elem];
+                    results[elem] = val;
+                    const total = val * parsed.elements[elem];
+                    knownSum += total;
+                    steps.push(`${elem} = ${val > 0 ? '+' + val : val} (${parsed.elements[elem]} atom${parsed.elements[elem] > 1 ? 's' : ''} = ${total > 0 ? '+' + total : total})`);
+                } else {
+                    if (unknownElem === null) {
+                        unknownElem = elem;
+                    } else {
+                        // If multiple unknown elements, default remaining ones
+                        results[elem] = 0;
+                    }
+                }
+            }
+
+            if (unknownElem) {
+                const unknownCount = parsed.elements[unknownElem];
+                const unknownVal = (parsed.charge - knownSum) / unknownCount;
+                results[unknownElem] = unknownVal;
+
+                explanationHTML += `<p><b>၁။ အခြေခံ စည်းမျဉ်းများအရ သိရှိပြီးသော Element များ:</b><br>${steps.join('<br>')}</p>`;
+                
+                let eqStr = steps.map((_, i) => `(Knowns)`).join(' + ');
+                explanationHTML += `<p><b>၂။ တွက်ချက်ပုံ ညီမျှခြင်း:</b><br>`;
+                explanationHTML += `ဒြပ်ပေါင်းတစ်ခုလုံး၏ စုစုပေါင်း Charge တန်ဖိုးမှာ <b>${parsed.charge}</b> ဖြစ်ပါသည်။<br>`;
+                
+                let calcDetail = `${knownSum > 0 ? '+' + knownSum : knownSum} + (${unknownCount > 1 ? unknownCount : ''}${unknownElem}) = ${parsed.charge}<br>`;
+                calcDetail += `${unknownCount > 1 ? unknownCount : ''}${unknownElem} = ${parsed.charge} - (${knownSum > 0 ? '+' + knownSum : knownSum})<br>`;
+                calcDetail += `<b>${unknownElem} = ${unknownVal > 0 ? '+' + unknownVal : unknownVal}</b>`;
+                
+                explanationHTML += `<code style="display:block; background:#e2e8f0; padding:8px; border-radius:4px; margin-top:5px;">${calcDetail}</code></p>`;
+            } else {
+                explanationHTML = `<p>ပါဝင်သော Element အားလုံးသည် Standard Rules များအတိုင်း ဖြစ်ကြပါသည်။</p>`;
+            }
+        }
+
+        // Render Results Table
+        const tbody = document.getElementById('resultTableBody');
+        tbody.innerHTML = '';
+        for (let elem in results) {
+            const val = results[elem];
+            const formattedVal = val > 0 ? `+${val}` : `${val}`;
+            tbody.innerHTML += `
+                <tr>
+                    <td><b>${elem}</b></td>
+                    <td class="ox-val">${formattedVal}</td>
+                </tr>
+            `;
+        }
+
+        document.getElementById('explanationText').innerHTML = explanationHTML;
+        resultBox.style.display = 'block';
+    }
+
+    function showError(msg) {
+        const errorBox = document.getElementById('errorBox');
+        errorBox.innerText = msg;
+        errorBox.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
